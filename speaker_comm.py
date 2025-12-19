@@ -3,12 +3,18 @@ import os
 import pickle
 import time
 
-from gpiozero import DigitalOutputDevice
-from smbus2 import smbus2
+from periphery import GPIO
+from smbus import smbus
 
 import settings
 
 logging.getLogger().setLevel(logging.INFO)
+
+power_pin = 54
+amp_mute_pin = 53
+dac_mute_pin = 69
+
+
 
 DEVICE_ADDRESS = 68
 max_volume = 57
@@ -49,18 +55,20 @@ if os.path.exists("settings/settings.bin"):
         os.remove("settings/settings.bin")
 
 logging.info("Starting remote amp...")
-stby = DigitalOutputDevice(stby_pin)
-mute = DigitalOutputDevice(mute_pin)
-stby.off()
-mute.off()
+power_GPIO = GPIO(power_pin, "out")
+amp_mute_GPIO = GPIO(amp_mute_pin, "out")
+dac_mute_GPIO = GPIO(dac_mute_pin, "out")
+power_GPIO.write(False)
+amp_mute_GPIO.write(False)
+dac_mute_GPIO.write(False)
 logging.info("Initializing bus...")
-bus = smbus2.SMBus(1)
+bus = smbus.SMBus(1)
 logging.info("Initialization complete")
 
 
 def start_bus(retry_counter):
     logging.info("Enabling speakers...")
-    stby.on()
+    power_GPIO.write(True)
     retry_counter += 1
     try:
         time.sleep(0.5)
@@ -109,7 +117,8 @@ def enable():
     # set volume to -80dB
     bus.write_byte(DEVICE_ADDRESS, 0b00111111)
 
-    mute.on()
+    amp_mute_GPIO.write(True)
+    dac_mute_GPIO.write(True)
 
     time.sleep(1)
 
@@ -127,8 +136,9 @@ def enable():
 def disable():
     logging.info("Shutting down remote amp...")
     decrease_volume(settings.volume, min_volume, real_volume)
-    mute.off()
-    stby.off()
+    power_GPIO.write(False)
+    amp_mute_GPIO.write(False)
+    dac_mute_GPIO.write(False)
     settings.state = 0
     logging.info("Speakers disabled")
     return 1
