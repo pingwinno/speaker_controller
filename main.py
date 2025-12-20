@@ -5,7 +5,7 @@ import paho.mqtt.client as mqtt
 
 import speaker_comm
 
-mqttc = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="speaker", protocol=mqtt.MQTTv5)
+mqttc = mqtt.Client(client_id="speaker", protocol=mqtt.MQTTv5)
 
 log = logging.getLogger()
 
