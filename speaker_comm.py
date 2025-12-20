@@ -62,7 +62,7 @@ power_GPIO.write(False)
 amp_mute_GPIO.write(False)
 dac_mute_GPIO.write(False)
 logging.info("Initializing bus...")
-bus = smbus.SMBus(1)
+bus = smbus.SMBus(3)
 logging.info("Initialization complete")
 
 
